@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: todo_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD before running Docker Compose}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - todo_pgdata:/var/lib/postgresql/data
+volumes:
+  todo_pgdata:
