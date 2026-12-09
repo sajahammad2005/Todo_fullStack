@@ -1,0 +1,158 @@
+<form class="input-group" (ngSubmit)="addTask()">
+
+  <input type="text" name="title" placeholder="What do you need to do?" [(ngModel)]="newTask" required maxlength="255"
+    [disabled]="busy() || !loaded()">
+
+  <button class="add-btn" type="submit" [disabled]="!newTask.trim() || busy() || !loaded()">
+    + Add
+  </button>
+
+</form>
+
+
+@if (error()) {
+
+<div class="error">
+
+  {{ error() }}
+
+  <button type="button" (click)="loadTasks()" [disabled]="busy()">
+    Retry
+  </button>
+
+</div>
+
+}
+
+
+@if (busy()) {
+
+<p class="loading">
+  Working...
+</p>
+
+}
+
+
+@if (loaded() && tasks().length === 0) {
+
+<div class="empty">
+
+  <div class="empty-icon">♡</div>
+
+  <h2>No Task for Today!</h2>
+
+  <p>A fresh start awaits you</p>
+
+</div>
+
+}
+
+
+@if (loaded() && tasks().length > 0) {
+
+<div class="tools">
+
+  <input type="search" placeholder="Search tasks..." [ngModel]="search()" (ngModelChange)="search.set($event)">
+
+
+  <div class="filters">
+
+    <button type="button" [class.selected]="filter() === 'all'" (click)="filter.set('all')">
+      All
+    </button>
+
+
+    <button type="button" [class.selected]="filter() === 'active'" (click)="filter.set('active')">
+      Active
+    </button>
+
+
+    <button type="button" [class.selected]="filter() === 'completed'" (click)="filter.set('completed')">
+      Completed
+    </button>
+
+  </div>
+
+
+  <label class="sort">
+
+    Sort by
+
+    <select [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+
+      <option value="old">Oldest first</option>
+
+      <option value="new">Newest first</option>
+
+      <option value="az">Name A-Z</option>
+
+      <option value="za">Name Z-A</option>
+
+    </select>
+
+  </label>
+
+</div>
+
+
+@if (visibleTasks().length === 0) {
+
+<div class="empty">
+  No matching tasks!
+</div>
+
+}
+
+}
+
+
+@for (task of visibleTasks(); track task.id) {
+
+
+@if (editingId() === task.id) {
+
+<form class="edit-row" (ngSubmit)="saveEdit()">
+
+  <input type="text" name="editedTitle" [(ngModel)]="editedTitle" required maxlength="255" [disabled]="busy()">
+
+  <button type="submit" [disabled]="busy() || !editedTitle.trim()">
+    Save
+  </button>
+
+  <button type="button" (click)="cancelEdit()" [disabled]="busy()">
+    Cancel
+  </button>
+
+</form>
+
+} @else {
+
+<app-todo-item [task]="task" [busy]="busy()" (toggle)="completeTask($event)" (remove)="deleteTask($event)"
+  (edit)="startEdit($event)">
+</app-todo-item>
+
+}
+
+}
+
+
+@if (tasks().length > 0) {
+
+<div class="statistics">
+
+  <span>
+    Total: {{ tasks().length }}
+  </span>
+
+  <span>
+    Active: {{ tasks().length - completedCount() }}
+  </span>
+
+  <span>
+    Completed: {{ completedCount() }}
+  </span>
+
+</div>
+
+}

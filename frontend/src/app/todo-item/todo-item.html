@@ -1,0 +1,37 @@
+<div class="task">
+
+  <input
+    type="checkbox"
+    [checked]="task().completed"
+    [disabled]="busy()"
+    (change)="onToggle($event)"
+  >
+
+
+  <span [class.completed]="task().completed">
+
+    {{ task().title }}
+
+  </span>
+
+
+  <button
+    type="button"
+    class="edit-btn"
+    [disabled]="busy()"
+    (click)="edit.emit(task())"
+  >
+    Edit
+  </button>
+
+
+  <button
+    type="button"
+    class="delete-btn"
+    [disabled]="busy()"
+    (click)="remove.emit(task().id)"
+  >
+    ×
+  </button>
+
+</div>
